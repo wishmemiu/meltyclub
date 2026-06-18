@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meltyclub — ตรวจสอบสถานะงานผลิต</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --bg: #F7F5F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --border: #E2DDD8;
+    --border2: #CBC5BE;
+    --text: #1A1714;
+    --text2: #6B6560;
+    --text3: #A09A94;
+    --accent: #5B8FA8;
+    --accent-light: #EBF3F8;
+    --accent-dark: #3D6A80;
+    --status1: #8B7355;
+    --status1-bg: #F5EFE6;
+    --status2: #5B7A5B;
+    --status2-bg: #EBF2EB;
+    --status3: #5B6E8B;
+    --status3-bg: #EBF0F8;
+    --status4: #7B5B8B;
+    --status4-bg: #F2EBF8;
+    --status5: #3D7A5A;
+    --status5-bg: #E5F5EE;
+    --warn: #9B6B2A;
+    --warn-bg: #FBF0E0;
+    --danger: #8B3A3A;
+    --danger-bg: #F8EBEB;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  }
+ 
+  body {
+    font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+ 
+  /* ─── HEADER ─── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .btn-logout {
+    font-size: 13px;
+    color: var(--text2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-family: inherit;
+  }
+  .btn-logout:hover { background: var(--surface2); color: var(--text); }
+ 
+  /* ─── PAGES ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+ 
+  /* ─── LOGIN ─── */
+  #page-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: var(--shadow);
+  }
+  .login-logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+  .login-logo span { color: var(--accent); }
+  .login-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 2rem;
+  }
+  .field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .field { margin-bottom: 1rem; }
+  input[type=text], input[type=password] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type=text]:focus, input[type=password]:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 0.5rem;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .login-err {
+    font-size: 13px;
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    margin-top: 12px;
+    display: none;
+  }
+  .login-err.show { display: block; }
+  .open-time {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 1.5rem;
+  }
+ 
+  /* ─── LAYOUT ─── */
+  .app-layout {
+    display: flex;
+    min-height: calc(100vh - 56px);
+  }
+ 
+  /* ─── SIDEBAR (ADMIN) ─── */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    flex-shrink: 0;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  .nav-section {
+    padding: 0 1rem 0.5rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 1.25rem;
+    font-size: 14px;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: 0;
+    transition: all 0.12s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+  .nav-icon { font-size: 16px; width: 18px; text-align: center; }
+ 
+  /* ─── MAIN CONTENT ─── */
+  .main {
+    flex: 1;
+    padding: 2rem;
+    max-width: 1200px;
+    min-width: 0;
+  }
+ 
+  .page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+  .page-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 1.75rem;
+  }
+ 
+  /* ─── DASHBOARD STATS ─── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  .stat-label { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 600; color: var(--text); font-family: 'IBM Plex Mono', monospace; }
+  .stat-value.accent { color: var(--accent); }
+ 
+  /* ─── ORDER CARD ─── */
+  .order-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+  }
+  .order-card:hover { box-shadow: var(--shadow); }
+  .order-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    gap: 16px;
+  }
+  .order-id-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .order-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .order-user-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent-dark);
+    background: var(--accent-light);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .order-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .order-meta {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  
+  .order-right { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: flex-end;
+    gap: 6px; 
+    flex-shrink: 0; 
+    text-align: right;
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .s1 { background: var(--status1-bg); color: var(--status1); }
+  .s2 { background: var(--status2-bg); color: var(--status2); }
+  .s3 { background: var(--status3-bg); color: var(--status3); }
+  .s4 { background: var(--status4-bg); color: var(--status4); }
+  .s5 { background: var(--status5-bg); color: var(--status5); }
+ 
+  .tag-transport, .tag-customs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .tag-transport { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+  .tag-customs { background: var(--warn-bg); color: var(--warn); border: 1px solid #E8C98A; }
+ 
+  .order-body {
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .order-body-detail { font-size: 12px; color: var(--text2); }
+  .order-body-detail strong { color: var(--text); }
+  .order-body-detail strong a { color: var(--accent-dark); text-decoration: none; }
+  .order-body-detail style { display: none; }
+  .order-time-update { font-size: 11px; color: var(--text3); }
+ 
+  /* ─── PROGRESS STEPPER ─── */
+  .stepper {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .steps {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    position: relative;
+  }
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border2);
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+  }
+  .step.done .step-dot { background: var(--accent); }
+  .step.current .step-dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-light);
+  }
+  .step-line {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    right: -50%;
+    height: 1px;
+    background: var(--border);
+  }
+  .step.done .step-line { background: var(--accent); }
+  .step:last-child .step-line { display: none; }
+  .step-label {
+    font-size: 10px;
+    color: var(--text3);
+    line-height: 1.3;
+  }
+  .step.done .step-label, .step.current .step-label {
+    color: var(--accent-dark);
+    font-weight: 500;
+  }
+ 
+  /* ─── ADMIN FORM ─── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-grid.full { grid-template-columns: 1fr; }
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A09A94' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  select:focus { border-color: var(--accent); background-color: var(--surface); }
+  textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    resize: vertical;
+    min-height: 80px;
+  }
+  textarea:focus { border-color: var(--accent); background: var(--surface); }
+  .btn-sm {
+    padding: 7px 16px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-dark); }
+  .btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--border); color: var(--text); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #E8AAAA; }
+  .btn-danger:hover { background: #f0d0d0; }
+ 
+  /* ─── USER TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  td .mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text3); }
+  .badge-role {
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .role-admin { background: var(--accent-light); color: var(--accent-dark); }
+  .role-customer { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+ 
+  /* ─── CUSTOMER VIEW ─── */
+  .customer-wrap { padding: 2.5rem 2rem; max-width: 640px; margin: 0 auto; text-align: left; }
+  .customer-hello { margin-bottom: 2.5rem; text-align: left; }
+  .customer-hello h1 { 
+    font-size: 26px; 
+    font-weight: 600; 
+    color: var(--text);
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+  .customer-username { 
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px; 
+    font-weight: 600; 
+    color: var(--accent-dark);
+    margin-bottom: 8px;
+  }
+  .customer-hello p { 
+    font-size: 13px; 
+    color: var(--text2); 
+    background: var(--surface2);
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+ 
+  /* BUTTON LINKS STYLE */
+  .drive-btn-group {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-drive-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    border: 1px solid #D2E4F0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.15s;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-drive-link:hover {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text3);
+    font-size: 14px;
+  }
+ 
+  #toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--text);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s;
+    z-index: 999;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+ 
+  .check-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s;
+  }
+  .check-item input { accent-color: var(--accent); }
+  .check-item:has(input:checked) { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+ 
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .search-input {
+    flex: 1;
+    padding: 8px 14px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .order-drive-imgs {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .order-drive-imgs img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+ 
+  /* ─── SPREADSHEET TABLE ─── */
+  .sheet-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 900px;
+  }
+  .sheet-table thead th {
+    background: var(--surface2);
+    border-bottom: 2px solid var(--border2);
+    border-right: 1px solid var(--border);
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    user-select: none;
+  }
+  .sheet-table thead th:last-child { border-right: none; }
+  .sheet-table tbody tr { transition: background 0.1s; }
+  .sheet-table tbody tr:hover td { background: #F5F2EE; }
+  .sheet-table tbody tr.row-selected td { background: var(--accent-light) !important; }
+  .sheet-table tbody td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 0;
+    vertical-align: middle;
+    position: relative;
+  }
+  .sheet-table tbody td:last-child { border-right: none; }
+  .sheet-table tbody tr:last-child td { border-bottom: none; }
+
+  /* row number column */
+  .col-rownum {
+    width: 36px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--surface2) !important;
+    border-right: 2px solid var(--border2) !important;
+    user-select: none;
+    padding: 0 4px !important;
+  }
+
+  /* Each editable cell */
+  .cell-inner {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    cursor: text;
+    outline: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.4;
+    color: var(--text);
+    box-sizing: border-box;
+  }
+  .cell-inner:focus {
+    background: #fff;
+    box-shadow: inset 0 0 0 2px var(--accent);
+    border-radius: 2px;
+    z-index: 1;
+    position: relative;
+  }
+
+  /* Select cells inside td */
+  .cell-select {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    padding: 8px 10px;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23A09A94' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 28px;
+    min-height: 38px;
+  }
+  .cell-select:focus { box-shadow: inset 0 0 0 2px var(--accent); background-color: #fff; border-radius: 2px; }
+
+  /* Status badge inside table */
+  .cell-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Checkbox group inside cell */
+  .cell-checks { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
+  .cell-checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--text2);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cell-checks input[type=checkbox] { accent-color: var(--accent); }
+
+  .col-del { width: 40px; text-align: center; }
+  .btn-del-row {
+    border: none;
+    background: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    line-height: 1;
+    transition: all 0.12s;
+  }
+  .btn-del-row:hover { background: var(--danger-bg); color: var(--danger); }
+
+  .sheet-empty { text-align: center; padding: 3rem; color: var(--text3); font-size: 14px; }
+
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .main { padding: 1rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .order-header { flex-direction: column; gap: 8px; }
+    .order-right { align-items: flex-start; text-align: left; }
+  }
+</style>
+</head>
+<body>
+ 
+<header id="main-header" style="display:none">
+  <div class="logo">melty<span>club</span></div>
+  <div class="header-right">
+    <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+  </div>
+</header>
+ 
+<div id="page-login" class="page active">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;">
+    <div class="login-box">
+      <div class="login-logo">melty<span>club</span></div>
+      <div class="login-sub">ระบบติดตามสถานะการผลิต</div>
+ 
+      <div class="field">
+        <label class="field-label">ชื่อผู้ใช้</label>
+        <input type="text" id="inp-user">
+      </div>
+      <div class="field">
+        <label class="field-label">รหัสผ่าน</label>
+        <input type="password" id="inp-pass" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <div class="login-err" id="login-err">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+      <div class="open-time">ตรวจสอบสถานะงานผลิต · Open 17:00 – 23:00 น.</div>
+    </div>
+  </div>
+</div>
+ 
+<div id="app-wrapper" style="display:none">
+  <div class="app-layout">
+ 
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-section" style="margin-bottom:8px">เมนูเพิ่มออเดอร์ และ จัดการลูกค้า</div>
+      <div class="nav-item active" onclick="showAdmin('dashboard')">
+        <span class="nav-icon">◈</span> ภาพรวม
+      </div>
+      <div class="nav-item" onclick="showAdmin('orders')">
+        <span class="nav-icon">◫</span> ออเดอร์ทั้งหมด
+      </div>
+      <div class="nav-item" onclick="showAdmin('new-order')">
+        <span class="nav-icon">＋</span> เพิ่มออเดอร์ / บัญชีลูกค้า
+      </div>
+      <div style="margin-top:1rem">
+        <div class="nav-section" style="margin-bottom:8px">ระบบ</div>
+        <div class="nav-item" onclick="showAdmin('users')">
+          <span class="nav-icon">◉</span> ลูกค้าทั้งหมดในระบบ
+        </div>
+      </div>
+    </nav>
+ 
+    <div class="main" id="main-area">
+ 
+      <div id="view-dashboard" class="view-panel">
+        <div class="page-title">ภาพรวม</div>
+        <div class="page-sub" id="dash-date">—</div>
+        <div class="stat-grid" id="stat-grid"></div>
+        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:12px;">ออเดอร์ล่าสุด</div>
+        <div id="dash-orders"></div>
+      </div>
+ 
+      <div id="view-orders" class="view-panel" style="display:none">
+        <div class="page-title">ออเดอร์ทั้งหมด</div>
+        <div class="page-sub">แก้ไขข้อมูลได้เลยในตาราง — คลิกเซลล์ใดก็พิมพ์แก้ได้ทันที บันทึกอัตโนมัติ</div>
+        <div class="search-row">
+          <input class="search-input" id="search-orders" placeholder="ค้นหาชื่อสินค้า, รหัส, ชื่อลูกค้า..." oninput="renderAllOrders()">
+          <select id="filter-status" onchange="renderAllOrders()" style="width:auto;flex-shrink:0;">
+            <option value="">ทุกสถานะ</option>
+            <option value="1">เตรียมลงคิวผลิต</option>
+            <option value="2">อยู่ในขั้นตอนการผลิต</option>
+            <option value="3">ขนส่ง จีน→จีน</option>
+            <option value="4">ขนส่ง จีน→ไทย</option>
+            <option value="5">เข้าไทยแล้ว</option>
+          </select>
+        </div>
+        <div id="all-orders-list"></div>
+      </div>
+ 
+      <div id="view-new-order" class="view-panel" style="display:none">
+        <div class="page-title">เพิ่มออเดอร์ใหม่ และสร้างบัญชีลูกค้า</div>
+        <div class="page-sub">หากลูกค้าเป็นคนเดิมให้กรอก Username เดิมระบบจะใช้พาสเวิร์ดเดิมให้อัตโนมัติ (หากยังไม่มีรหัสออเดอร์ สามารถเว้นว่างไว้ก่อนได้ค่ะ)</div>
+        <div class="form-card">
+          <div class="form-grid" style="margin-bottom:1rem">
+            <div class="field">
+              <label class="field-label">ชื่อผู้ใช้ของลูกค้า (Username)</label>
+              <input type="text" id="no-username" oninput="checkExistingUser(this.value)">
+            </div>
+            <div class="field">
+              <label class="field-label">รหัสผ่านลูกค้า (ใส่เฉพาะเมื่อเป็นลูกค้าใหม่)</label>
+              <input type="text" id="no-password">
+            </div>
+            <div class="field">
+              <label class="field-label">ชื่อสินค้า</label>
+              <input type="text" id="no-name">
+            </div>
+            <div class="field">
+              <label class="field-label">จำนวน (แผ่น)</label>
+              <input type="text" id="no-qty">
+            </div>
+            <div class="field">
+              <label class="field-label">รหัสออเดอร์ (เว้นว่างไว้ก่อนได้)</label>
+              <input type="text" id="no-id">
+            </div>
+            <div class="field">
+              <label class="field-label">สถานะ</label>
+              <select id="no-status">
+                <option value="1">เตรียมลงคิวผลิต</option>
+                <option value="2">อยู่ในขั้นตอนการผลิต</option>
+                <option value="3">ขนส่ง จีน→จีน</option>
+                <option value="4">ขนส่ง จีน→ไทย</option>
+                <option value="5">เข้าไทยแล้ว</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">ลิงก์รูปภาพ/ไดร์ฟ (ใส่ได้หลายลิงก์ คั่นด้วยเครื่องหมาย ,)</label>
+              <input type="text" id="no-imglink">
+            </div>
+            <div class="field">
+              <label class="field-label">การขนส่ง</label>
+              <select id="no-transport">
+                <option value="">— ยังไม่ระบุ —</option>
+                <option value="เรือ">🚢 ทางเรือ</option>
+                <option value="รถ">🚛 ทางรถ</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:1rem">
+            <label class="field-label">ติดศุลกากร</label>
+            <div class="check-group">
+              <label class="check-item"><input type="checkbox" id="cus-vn"> เวียดนาม</label>
+              <label class="check-item"><input type="checkbox" id="cus-cn"> จีน</label>
+              <label class="check-item"><input type="checkbox" id="cus-th"> ไทย</label>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:1rem">
+            <label class="field-label">รายละเอียดเพิ่มเติม</label>
+            <textarea id="no-detail"></textarea>
+          </div>
+          <button class="btn-sm btn-accent" onclick="addOrderAndCustomer()">บันทึกออเดอร์และบัญชี</button>
+        </div>
+      </div>
+ 
+      <div id="view-users" class="view-panel" style="display:none">
+        <div class="page-title">ลูกค้าทั้งหมดในระบบ</div>
+        <div class="page-sub">รายชื่อผู้ใช้ที่ลงทะเบียนแล้ว</div>
+        <div class="search-row" style="margin-bottom:1rem">
+          <input class="search-input" id="search-users" placeholder="ค้นหาชื่อผู้ใช้..." oninput="renderUsers()">
+        </div>
+        <div class="form-card" style="padding:0;overflow:hidden">
+          <div class="table-wrap">
+            <table id="users-table">
+              <thead>
+                <tr>
+                  <th>ชื่อผู้ใช้</th>
+                  <th>รหัสผ่าน</th>
+                  <th>บทบาท</th>
+                  <th style="text-align:right; padding-right:24px;">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+ 
+      <div id="view-edit-order" class="view-panel" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem">
+          <button class="btn-sm btn-ghost" onclick="showAdmin('orders')">← กลับ</button>
+          <div>
+            <div class="page-title" id="edit-title">แก้ไขออเดอร์</div>
+            <div class="page-sub" id="edit-id-label">—</div>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-grid" style="margin-bottom:1rem">
+            <div class="field">
+              <label class="field-label">ชื่อผู้ใช้ของลูกค้า (Username)</label>
+              <input type="text" id="e-username">
+            </div>
+            <div class="field">
+              <label class="field-label">ชื่อสินค้า</label>
+              <input type="text" id="e-name">
+            </div>
+            <div class="field">
+              <label class="field-label">จำนวน</label>
+              <input type="text" id="e-qty">
+            </div>
+            <div class="field">
+              <label class="field-label">สถานะ</label>
+              <select id="e-status">
+                <option value="1">เตรียมลงคิวผลิต</option>
+                <option value="2">อยู่ในขั้นตอนการผลิต</option>
+                <option value="3">ขนส่ง จีน→จีน</option>
+                <option value="4">ขนส่ง จีน→ไทย</option>
+                <option value="5">เข้าไทยแล้ว</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">ลิงก์รูปภาพ/ไดร์ฟ (ใส่ได้หลายลิงก์ คั่นด้วยเครื่องหมาย ,)</label>
+              <input type="text" id="e-imglink">
+            </div>
+            <div class="field">
+              <label class="field-label">การขนส่ง</label>
+              <select id="e-transport">
+                <option value="">— ยังไม่ระบุ —</option>
+                <option value="เรือ">🚢 ทางเรือ</option>
+                <option value="รถ">🚛 ทางรถ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">รหัสออเดอร์ (แก้ไข/เพิ่มเติมเมื่อได้เลขจากโรงงานแล้ว)</label>
+              <input type="text" id="e-orderId">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:1rem">
+            <label class="field-label">ติดศุลกากร</label>
+            <div class="check-group">
+              <label class="check-item"><input type="checkbox" id="e-cus-vn"> เวียดนาม</label>
+              <label class="check-item"><input type="checkbox" id="e-cus-cn"> จีน</label>
+              <label class="check-item"><input type="checkbox" id="e-cus-th"> ไทย</label>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:1rem">
+            <label class="field-label">รายละเอียดเพิ่มเติม</label>
+            <textarea id="e-detail"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn-sm btn-accent" onclick="saveEdit()">บันทึก</button>
+            <button class="btn-sm btn-danger" onclick="deleteOrder()">ลบออเดอร์นี้</button>
+          </div>
+        </div>
+      </div>
+ 
+    </div>
+ 
+    <div id="customer-main" style="display:none;flex:1">
+      <div class="customer-wrap">
+        <div class="customer-hello">
+          <h1>Hi ! <span id="cust-username">username</span></h1>
+          <div class="customer-username">meltyclub · Open 17:00 – 23:00 น.</div>
+          <p>ตรวจสอบสถานะงานผลิต</p>
+        </div>
+        <div id="cust-orders"></div>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+ 
+<div id="loading-bar" style="display:none;position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-dark));z-index:9999;animation:loadpulse 1s infinite alternate;">
+</div>
+<style>@keyframes loadpulse{from{opacity:0.5}to{opacity:1}}</style>
+
+<div id="toast"></div>
+ 
+<script>
+/* ─────────────────────────────────────────── CONFIG ─────────────────────────────────────────── */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxjzbSjFjkNsK8QKKmPABLEQeKp_kNVAlKejKtXOglv5RmqQ0jrnCKpCBzO-FInojIS/exec';
+
+/* ─────────────────────────────────────────── DATA STORE ─────────────────────────────────────────── */
+let DB = { users: [], orders: [] };
+
+const STATUS_LABELS = { 1: 'เตรียมลงคิวผลิต', 2: 'อยู่ในขั้นตอนการผลิต', 3: 'ขนส่ง จีน→จีน', 4: 'ขนส่ง จีน→ไทย', 5: 'เข้าไทยแล้ว' };
+const STATUS_CLASS  = { 1:'s1', 2:'s2', 3:'s3', 4:'s4', 5:'s5' };
+const STEP_LABELS   = ['เตรียมลงคิวผลิต','อยู่ในขั้นตอนการผลิต','ขนส่ง จีน→จีน','ขนส่ง จีน→ไทย','เข้าไทยแล้ว'];
+
+let currentUser = null;
+let editingOrderId = null;
+
+/* ─────────────────────────────────────────── API HELPER ─────────────────────────────────────────── */
+async function api(params) {
+  const url = GAS_URL + '?' + new URLSearchParams(params).toString();
+  const res = await fetch(url);
+  return res.json();
+}
+
+/* โหลดข้อมูลทั้งหมดจาก Google Sheets */
+async function loadDB() {
+  showLoading(true);
+  try {
+    const [ordersRes, usersRes] = await Promise.all([
+      api({ action: 'getOrders' }),
+      api({ action: 'getUsers' })
+    ]);
+    /* แปลง orders ให้ตรงกับโครงสร้างเดิม */
+    DB.orders = (ordersRes.orders || []).map(o => ({
+      row:       o.row,
+      orderId:   o.orderId || '—',
+      name:      o.goods || '',
+      qty:       o.QTY || '',
+      username:  o.username || '',
+      status:    parseInt(o.status) || 1,
+      transport: o.transport || '',
+      customs:   o.customs ? o.customs.split(',').map(c=>c.trim()).filter(Boolean) : [],
+      file:      o.file || '',
+      detail:    o.detail || '',
+    }));
+    /* แปลง users */
+    DB.users = (usersRes.users || []).map(u => ({
+      row:      u.row,
+      username: u.username || '',
+      password: u.password || '',
+      role:     u.role || 'customer',
+    }));
+  } catch(e) {
+    toast('❌ โหลดข้อมูลไม่สำเร็จ กรุณารีเฟรช');
+  }
+  showLoading(false);
+}
+
+function showLoading(on) {
+  document.getElementById('loading-bar').style.display = on ? 'block' : 'none';
+}
+ 
+/* ───────── GET DATETIME THAI ───────── */
+function getThaiDateTime() {
+  const now = new Date();
+  const d = String(now.getDate()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const y = now.getFullYear() + 543;
+  const hr = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  return `${d}/${m}/${y} ${hr}:${min} น.`;
+}
+
+/* ───────── HELPER FUNCTION TO CLEAN USERNAME ───────── */
+function cleanUsername(str) {
+  let u = (str||'').trim();
+  if (u.startsWith('@')) u = u.substring(1);
+  return u;
+}
+
+/* ───────── LOGIN ───────── */
+async function doLogin() {
+  const btn = document.querySelector('#page-login .btn-primary');
+  btn.textContent = 'กำลังเข้าสู่ระบบ...';
+  btn.disabled = true;
+
+  await loadDB();
+
+  let u = cleanUsername(document.getElementById('inp-user').value);
+  const p = document.getElementById('inp-pass').value;
+
+  const found = DB.users.find(x =>
+    cleanUsername(x.username).toLowerCase() === u.toLowerCase() && x.password === p
+  );
+
+  btn.textContent = 'เข้าสู่ระบบ';
+  btn.disabled = false;
+
+  if (!found) {
+    document.getElementById('login-err').classList.add('show');
+    return;
+  }
+  currentUser = found;
+  document.getElementById('login-err').classList.remove('show');
+  enterApp();
+}
+ 
+function enterApp() {
+  document.getElementById('page-login').style.display = 'none';
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('main-header').style.display = 'flex';
+  document.getElementById('app-wrapper').style.display = 'block';
+ 
+  if (currentUser.role === 'admin') {
+    document.getElementById('sidebar').style.display = 'block';
+    document.getElementById('main-area').style.display = 'block';
+    document.getElementById('customer-main').style.display = 'none';
+    showAdmin('dashboard');
+  } else {
+    document.getElementById('sidebar').style.display = 'none';
+    document.getElementById('main-area').style.display = 'none';
+    document.getElementById('customer-main').style.display = 'block';
+    renderCustomer();
+  }
+}
+ 
+function logout() {
+  currentUser = null;
+  document.getElementById('main-header').style.display = 'none';
+  document.getElementById('app-wrapper').style.display = 'none';
+  document.getElementById('page-login').style.display = 'flex';
+  document.getElementById('page-login').classList.add('active');
+  document.getElementById('inp-user').value = '';
+  document.getElementById('inp-pass').value = '';
+}
+ 
+/* ───────── ADMIN NAV ───────── */
+function showAdmin(view) {
+  document.querySelectorAll('.view-panel').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + view).style.display = 'block';
+ 
+  const idx = { dashboard:0, orders:1, 'new-order':2, users:3 };
+  const items = document.querySelectorAll('.nav-item');
+  if (idx[view] !== undefined) items[idx[view]]?.classList.add('active');
+ 
+  if (view === 'dashboard') renderDashboard();
+  if (view === 'orders') renderAllOrders();
+  if (view === 'new-order') {
+    document.getElementById('no-username').value = '';
+    document.getElementById('no-password').value = '';
+    document.getElementById('no-password').disabled = false;
+  }
+  if (view === 'users') renderUsers();
+}
+ 
+/* ───────── HELPERS ───────── */
+function checkExistingUser(username) {
+  let uClean = cleanUsername(username);
+  const user = DB.users.find(u => cleanUsername(u.username).toLowerCase() === uClean.toLowerCase());
+  if (user) {
+    document.getElementById('no-password').value = user.password;
+    document.getElementById('no-password').disabled = true;
+  } else {
+    document.getElementById('no-password').value = '';
+    document.getElementById('no-password').disabled = false;
+  }
+}
+function orderCard(o, isAdmin) {
+  const customsHtml = o.customs && o.customs.length ? o.customs.map(c => `<span class="tag-customs">⚠️ ศุลกากร${c}</span>`).join('') : '';
+  const transportHtml = o.transport ? `<span class="tag-transport">${o.transport==='เรือ'?'🚢 ทางเรือ':'🚛 ทางรถ'}</span>` : '';
+  
+  let linksHtml = '';
+  if (o.file && o.file.trim() !== '') {
+    const urls = o.file.split(',').map(u => u.trim()).filter(u => u !== '');
+    linksHtml = `<div class="drive-btn-group">`;
+    urls.forEach((url, index) => {
+      const btnText = isAdmin ? `📁 เปิดดูไฟล์แนบ ${index + 1}` : `Artwork`;
+      linksHtml += `<a href="${url}" target="_blank" class="btn-drive-link">${btnText}</a>`;
+    });
+    linksHtml += `</div>`;
+  }
+ 
+  let stepperHtml = '';
+  if (!isAdmin) {
+    stepperHtml = `<div class="stepper"><div class="steps">`;
+    for (let i = 1; i <= 5; i++) {
+      let cls = '';
+      if (o.status > i) cls = 'done';
+      else if (o.status === i) cls = 'current';
+      stepperHtml += `<div class="step ${cls}"><div class="step-dot"></div><div class="step-line"></div><div class="step-label">${STEP_LABELS[i-1]}</div></div>`;
+    }
+    stepperHtml += `</div></div>`;
+  }
+ 
+  const userTag = (isAdmin && o.username) ? `<span class="order-user-tag">@${cleanUsername(o.username)}</span>` : '';
+ 
+  return `
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <div class="order-id-bar">
+            <span class="order-id">รหัสออเดอร์: ${o.orderId || '—'}</span>
+            ${userTag}
+          </div>
+          <div class="order-name">${o.name}</div>
+          <div class="order-meta">จำนวน: <strong>${o.qty}</strong> แผ่น</div>
+          ${linksHtml}
+        </div>
+        <div class="order-right">
+          <span class="status-badge ${STATUS_CLASS[o.status]}">● ${STATUS_LABELS[o.status]}</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+            ${transportHtml}
+            ${customsHtml}
+          </div>
+        </div>
+      </div>
+      <div class="order-body">
+        <div class="order-body-detail">รายละเอียด: <strong>${o.detail || '—'}</strong></div>
+      </div>
+      ${stepperHtml}
+    </div>
+  `;
+}
+
+/* ───────── DASHBOARD ───────── */
+function renderDashboard() {
+  document.getElementById('dash-date').textContent = getThaiDateTime();
+  const total = DB.orders.length;
+  const s1 = DB.orders.filter(o => o.status === 1).length;
+  const s2 = DB.orders.filter(o => o.status === 2).length;
+  const s3 = DB.orders.filter(o => o.status === 3).length;
+  const s4 = DB.orders.filter(o => o.status === 4).length;
+  const s5 = DB.orders.filter(o => o.status === 5).length;
+ 
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">ออเดอร์ทั้งหมด</div><div class="stat-value accent">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">เตรียมลงคิว</div><div class="stat-value">${s1}</div></div>
+    <div class="stat-card"><div class="stat-label">กำลังผลิต</div><div class="stat-value">${s2}</div></div>
+    <div class="stat-card"><div class="stat-label">จีน→จีน</div><div class="stat-value">${s3}</div></div>
+    <div class="stat-card"><div class="stat-label">จีน→ไทย</div><div class="stat-value">${s4}</div></div>
+    <div class="stat-card"><div class="stat-label">เข้าไทยแล้ว</div><div class="stat-value" style="color:var(--status5)">${s5}</div></div>
+  `;
+ 
+  const latest = [...DB.orders].slice(-5).reverse();
+  document.getElementById('dash-orders').innerHTML = latest.length
+    ? latest.map(o => orderCard(o, true)).join('')
+    : '<div class="empty">ยังไม่มีออเดอร์ในระบบ</div>';
+}
+ 
+/* ───────── ORDERS LIST (ADMIN) — INLINE SPREADSHEET ───────── */
+function renderAllOrders() {
+  const q = document.getElementById('search-orders').value.toLowerCase().trim();
+  const st = document.getElementById('filter-status').value;
+
+  let filtered = [...DB.orders];
+  if (st) filtered = filtered.filter(o => o.status === parseInt(st));
+  if (q) {
+    filtered = filtered.filter(o =>
+      (o.name||'').toLowerCase().includes(q) ||
+      (o.orderId||'').toLowerCase().includes(q) ||
+      (o.username||'').toLowerCase().includes(q)
+    );
+  }
+
+  const container = document.getElementById('all-orders-list');
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="sheet-empty">ไม่พบออเดอร์ที่ค้นหา</div>';
+    return;
+  }
+
+  const cols = [
+    { key:'rownum',    label:'#',          width:'36px'  },
+    { key:'orderId',   label:'รหัสออเดอร์', width:'160px' },
+    { key:'customer',  label:'ลูกค้า',      width:'110px' },
+    { key:'name',      label:'ชื่อสินค้า',  width:'200px' },
+    { key:'qty',       label:'จำนวน',       width:'80px'  },
+    { key:'status',    label:'สถานะ',       width:'170px' },
+    { key:'transport', label:'ขนส่ง',       width:'110px' },
+    { key:'customs',   label:'ศุลกากร',     width:'140px' },
+    { key:'detail',    label:'รายละเอียด',  width:'180px' },
+    { key:'file',      label:'ลิงก์ไฟล์',   width:'160px' },
+    { key:'del',       label:'',            width:'40px'  },
+  ];
+
+  const headerHtml = cols.map(c =>
+    `<th style="width:${c.width};min-width:${c.width}">${c.label}</th>`
+  ).join('');
+
+  const rowsHtml = filtered.map((o, idx) => {
+    const statusOptions = [1,2,3,4,5].map(v =>
+      `<option value="${v}" ${o.status===v?'selected':''}>${STATUS_LABELS[v]}</option>`
+    ).join('');
+
+    const transportOptions = `
+      <option value="" ${!o.transport?'selected':''}>— ยังไม่ระบุ —</option>
+      <option value="เรือ" ${o.transport==='เรือ'?'selected':''}>🚢 ทางเรือ</option>
+      <option value="รถ" ${o.transport==='รถ'?'selected':''}>🚛 ทางรถ</option>
+    `;
+
+    const cusVN = o.customs.includes('เวียดนาม');
+    const cusCN = o.customs.includes('จีน');
+    const cusTH = o.customs.includes('ไทย');
+
+    return `
+      <tr data-row="${o.row}">
+        <td class="col-rownum">${idx+1}</td>
+        <td><div class="cell-inner" contenteditable="true" data-field="orderId" data-row="${o.row}" onblur="cellSave(this)" onkeydown="cellKeydown(event,this)">${escHtml(o.orderId==='—'?'':o.orderId)}</div></td>
+        <td><div class="cell-inner" contenteditable="true" data-field="username" data-row="${o.row}" onblur="cellSave(this)" onkeydown="cellKeydown(event,this)">${escHtml(o.username)}</div></td>
+        <td><div class="cell-inner" contenteditable="true" data-field="name" data-row="${o.row}" onblur="cellSave(this)" onkeydown="cellKeydown(event,this)">${escHtml(o.name)}</div></td>
+        <td><div class="cell-inner" contenteditable="true" data-field="qty" data-row="${o.row}" onblur="cellSave(this)" onkeydown="cellKeydown(event,this)">${escHtml(o.qty)}</div></td>
+        <td>
+          <select class="cell-select" data-field="status" data-row="${o.row}" onchange="cellSaveSelect(this)">
+            ${statusOptions}
+          </select>
+        </td>
+        <td>
+          <select class="cell-select" data-field="transport" data-row="${o.row}" onchange="cellSaveSelect(this)">
+            ${transportOptions}
+          </select>
+        </td>
+        <td>
+          <div class="cell-checks">
+            <label><input type="checkbox" ${cusVN?'checked':''} data-field="customs-vn" data-row="${o.row}" onchange="cellSaveCheckbox(this)"> VN</label>
+            <label><input type="checkbox" ${cusCN?'checked':''} data-field="customs-cn" data-row="${o.row}" onchange="cellSaveCheckbox(this)"> CN</label>
+            <label><input type="checkbox" ${cusTH?'checked':''} data-field="customs-th" data-row="${o.row}" onchange="cellSaveCheckbox(this)"> TH</label>
+          </div>
+        </td>
+        <td><div class="cell-inner" contenteditable="true" data-field="detail" data-row="${o.row}" onblur="cellSave(this)" onkeydown="cellKeydown(event,this)">${escHtml(o.detail||'')}</div></td>
+        <td><div class="cell-inner" contenteditable="true" data-field="file" data-row="${o.row}" onblur="cellSave(this)" onkeydown="cellKeydown(event,this)">${escHtml(o.file||'')}</div></td>
+        <td class="col-del"><button class="btn-del-row" title="ลบออเดอร์นี้" onclick="deleteOrderRow(${o.row})">×</button></td>
+      </tr>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="sheet-wrap">
+      <table class="sheet-table">
+        <thead><tr>${headerHtml}</tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function escHtml(str) {
+  return String(str||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function cellKeydown(e, el) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
+  if (e.key === 'Escape') el.blur();
+}
+
+/* รับ order object จาก row number */
+function getOrderByRow(row) {
+  return DB.orders.find(o => o.row === parseInt(row));
+}
+
+async function cellSave(el) {
+  const row = parseInt(el.dataset.row);
+  const field = el.dataset.field;
+  const val = el.innerText.trim();
+  const o = getOrderByRow(row);
+  if (!o) return;
+
+  if (field === 'orderId') o.orderId = val || '—';
+  else if (field === 'username') { if (!val) { el.innerText = o.username; return; } o.username = val; }
+  else if (field === 'name') { if (!val) { el.innerText = o.name; return; } o.name = val; }
+  else if (field === 'qty') { if (!val) { el.innerText = o.qty; return; } o.qty = val; }
+  else if (field === 'detail') o.detail = val;
+  else if (field === 'file') o.file = val;
+
+  await pushOrderUpdate(o);
+}
+
+async function cellSaveSelect(el) {
+  const row = parseInt(el.dataset.row);
+  const field = el.dataset.field;
+  const o = getOrderByRow(row);
+  if (!o) return;
+  if (field === 'status') o.status = parseInt(el.value);
+  if (field === 'transport') o.transport = el.value;
+  await pushOrderUpdate(o);
+}
+
+async function cellSaveCheckbox(el) {
+  const row = parseInt(el.dataset.row);
+  const field = el.dataset.field;
+  const o = getOrderByRow(row);
+  if (!o) return;
+  const mapping = { 'customs-vn':'เวียดนาม', 'customs-cn':'จีน', 'customs-th':'ไทย' };
+  const label = mapping[field];
+  if (!label) return;
+  if (el.checked) { if (!o.customs.includes(label)) o.customs.push(label); }
+  else o.customs = o.customs.filter(c => c !== label);
+  await pushOrderUpdate(o);
+}
+
+async function pushOrderUpdate(o) {
+  toast('💾 กำลังบันทึก...');
+  try {
+    await api({
+      action: 'updateOrder',
+      row: o.row,
+      username: o.username,
+      goods: o.name,
+      QTY: o.qty,
+      orderId: o.orderId,
+      status: o.status,
+      transport: o.transport,
+      customs: o.customs.join(','),
+      file: o.file,
+      detail: o.detail,
+    });
+    toast('บันทึกแล้ว ✓');
+  } catch(e) {
+    toast('❌ บันทึกไม่สำเร็จ');
+  }
+}
+
+async function deleteOrderRow(row) {
+  if (!confirm('ต้องการลบออเดอร์นี้ใช่หรือไม่?')) return;
+  toast('💾 กำลังลบ...');
+  try {
+    await api({ action: 'deleteOrder', row });
+    await loadDB();
+    renderAllOrders();
+    renderDashboard();
+    toast('ลบออเดอร์สำเร็จ');
+  } catch(e) {
+    toast('❌ ลบไม่สำเร็จ');
+  }
+}
+
+ 
+/* ───────── ADD ORDER & CUSTOMER ───────── */
+async function addOrderAndCustomer() {
+  const rawUsername = document.getElementById('no-username').value.trim();
+  const username = cleanUsername(rawUsername);
+  const pass = document.getElementById('no-password').value.trim();
+  const name = document.getElementById('no-name').value.trim();
+  const qty = document.getElementById('no-qty').value.trim();
+  const orderId = document.getElementById('no-id').value.trim();
+  const status = parseInt(document.getElementById('no-status').value);
+  const file = document.getElementById('no-imglink').value.trim();
+  const transport = document.getElementById('no-transport').value;
+
+  if (!username || !name || !qty) {
+    alert('กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน (ชื่อผู้ใช้, ชื่อสินค้า, จำนวน)');
+    return;
+  }
+
+  const existingUser = DB.users.find(u => cleanUsername(u.username).toLowerCase() === username.toLowerCase());
+  if (!existingUser) {
+    if (!pass) {
+      alert('ลูกค้าใหม่ กรุณาระบุรหัสผ่านด้วยค่ะ');
+      return;
+    }
+  }
+
+  const customs = [];
+  if (document.getElementById('cus-vn').checked) customs.push('เวียดนาม');
+  if (document.getElementById('cus-cn').checked) customs.push('จีน');
+  if (document.getElementById('cus-th').checked) customs.push('ไทย');
+
+  const detail = document.getElementById('no-detail').value.trim();
+
+  toast('💾 กำลังบันทึก...');
+  try {
+    // ถ้าเป็นลูกค้าใหม่ เพิ่มใน users sheet ด้วย
+    if (!existingUser && pass) {
+      await api({ action: 'addUser', username, password: pass, role: 'customer' });
+    }
+    await api({
+      action: 'addOrder',
+      username,
+      goods: name,
+      QTY: qty,
+      orderId: orderId || '—',
+      status,
+      transport,
+      customs: customs.join(','),
+      file,
+      detail,
+    });
+
+    // reset form
+    document.getElementById('no-username').value = '';
+    document.getElementById('no-password').value = '';
+    document.getElementById('no-password').disabled = false;
+    document.getElementById('no-name').value = '';
+    document.getElementById('no-qty').value = '';
+    document.getElementById('no-id').value = '';
+    document.getElementById('no-imglink').value = '';
+    document.getElementById('no-transport').value = '';
+    document.getElementById('no-detail').value = '';
+    document.getElementById('cus-vn').checked = false;
+    document.getElementById('cus-cn').checked = false;
+    document.getElementById('cus-th').checked = false;
+
+    await loadDB();
+    toast('เพิ่มออเดอร์สำเร็จ ✓');
+    showAdmin('orders');
+  } catch(e) {
+    toast('❌ บันทึกไม่สำเร็จ');
+  }
+}
+ 
+/* ───────── EDIT / DELETE ORDER (ไม่ได้ใช้แล้ว — ใช้ inline table แทน) ───────── */
+function openEdit(id) {}
+function saveEdit() {}
+function deleteOrder() {}
+
+/* ───────── MANAGE USERS ───────── */
+function renderUsers() {
+  const q = (document.getElementById('search-users')?.value || '').toLowerCase().trim();
+  let users = DB.users;
+  if (q) users = users.filter(u => cleanUsername(u.username).toLowerCase().includes(q));
+  document.getElementById('users-tbody').innerHTML = users.map(u => `
+    <tr>
+      <td class="mono">@${cleanUsername(u.username)}</td>
+      <td>${u.password}</td>
+      <td><span class="badge-role ${u.role==='admin'?'role-admin':'role-customer'}">${u.role}</span></td>
+      <td style="text-align:right; padding-right:16px;">
+        <div style="display:flex; gap:6px; justify-content:flex-end;">
+          <button class="btn-sm btn-ghost" onclick="editUserPassword(${u.row})">แก้ไข</button>
+          ${u.username==='admin' ? '' : `<button class="btn-sm btn-danger" onclick="deleteUser(${u.row})">ลบ</button>`}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function editUserPassword(row) {
+  const user = DB.users.find(u => u.row === row);
+  if (!user) return;
+  const displayUser = cleanUsername(user.username);
+  const newPassword = prompt(`แก้ไขรหัสผ่านของลูกค้า @${displayUser}\nรหัสผ่านปัจจุบัน: ${user.password}\n\nกรุณากรอกรหัสผ่านใหม่:`, user.password);
+  if (newPassword === null) return;
+  const cleanPassword = newPassword.trim();
+  if (!cleanPassword) { alert('รหัสผ่านห้ามเป็นค่าว่างค่ะ'); return; }
+  toast('💾 กำลังบันทึก...');
+  try {
+    await api({ action: 'updateUserPassword', row, password: cleanPassword });
+    user.password = cleanPassword;
+    renderUsers();
+    toast(`เปลี่ยนรหัสผ่านของ @${displayUser} สำเร็จแล้ว`);
+  } catch(e) { toast('❌ บันทึกไม่สำเร็จ'); }
+}
+
+async function deleteUser(row) {
+  if (!confirm('ต้องการลบบัญชีผู้ใช้นี้ใช่หรือไม่?')) return;
+  toast('💾 กำลังลบ...');
+  try {
+    await api({ action: 'deleteUser', row });
+    await loadDB();
+    renderUsers();
+    toast('ลบบัญชีผู้ใช้เรียบร้อย');
+  } catch(e) { toast('❌ ลบไม่สำเร็จ'); }
+}
+ 
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ───────── CUSTOMER VIEW ───────── */
+function renderCustomer() {
+  document.getElementById('cust-username').textContent = cleanUsername(currentUser.username);
+  const myOrders = DB.orders.filter(o => cleanUsername(o.username).toLowerCase() === cleanUsername(currentUser.username).toLowerCase());
+  document.getElementById('cust-orders').innerHTML = myOrders.length
+    ? myOrders.map(o => orderCard(o, false)).join('')
+    : '<div class="empty">ยังไม่มีรายการออเดอร์ของคุณในขณะนี้</div>';
+}
+</script>
+ 
+</body>
+</html>
